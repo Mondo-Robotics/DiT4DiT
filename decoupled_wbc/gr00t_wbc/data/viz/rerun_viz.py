@@ -210,4 +210,4 @@ if __name__ == "__main__":
             img_to_show = {key: images[key] for key in image_keys}
             viz.plot_images(img_to_show, cur_time)
 
-    rr.script_teardown(args)
+    viz.close()
