@@ -87,7 +87,7 @@ class LerobotReplayPolicy(Policy):
                     ]
                     + 15,
                 },
-                time.monotonic(),
+                time.time(),
             )
 
         result = {
