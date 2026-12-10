@@ -35,8 +35,8 @@ class RerunViz:
             tensor_keys: List of tensor keys to plot
             in_docker: Whether running inside Docker container. If in docker,
                 forward data to outside of the container to be rendered.
-                Use `rerun --port 9876` to visualize. Expecting rerun-cli 0.22.1 outside of docker.
-                Tested with rerun-sdk 0.21.0 inside docker.
+                Use `rerun --port 9876` to visualize. Expecting rerun-cli 0.46.0 outside of docker,
+                matching rerun-sdk 0.46.0 inside docker.
         """
         self.app_name = app_name
         self.memory_limit = memory_limit
@@ -56,7 +56,7 @@ class RerunViz:
             rr.spawn(memory_limit=self.memory_limit, port=self.port, connect=True)
         else:
             # forward data to outside of the docker container
-            rr.connect(f"127.0.0.1:{self.port}")
+            rr.connect_grpc(f"rerun+http://127.0.0.1:{self.port}/proxy")
         self._create_blueprint()
 
     def _create_blueprint(self):
@@ -101,7 +101,7 @@ class RerunViz:
         if timestamp is None:
             timestamp = time.time()
 
-        rr.set_time_seconds("time", timestamp)
+        rr.set_time("time", timestamp=timestamp)
 
         for key, image in images.items():
             if image is None:
@@ -130,12 +130,12 @@ class RerunViz:
         if timestamp is None:
             timestamp = time.time()
 
-        rr.set_time_seconds("time", timestamp)
+        rr.set_time("time", timestamp=timestamp)
 
         # If no data provided, use random walk generators
         for tensor_key in self.tensor_keys:
             for i in range(data[tensor_key].shape[0]):
-                rr.log(f"{tensor_key}/{i}", rr.Scalar(data[tensor_key][i]))
+                rr.log(f"{tensor_key}/{i}", rr.Scalars(data[tensor_key][i]))
 
     def close(self):
         """Close the RerunViz instance."""
